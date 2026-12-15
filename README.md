@@ -31,6 +31,7 @@ choisir une base payante.
 | `DONNEES_DEMO` | `1` : médicaments et ventes fictifs. `0` : base vide avec un seul compte pharmacien |
 | `IDENTIFIANT_INITIAL` | Identifiant de ce compte unique (`pharmacien1` par défaut) |
 | `HOTES` | Noms de domaine supplémentaires, séparés par des virgules |
+| `REINITIALISER_COMPTES` | Par exemple la date du jour : crée de nouveaux mots de passe pour tous les comptes et les écrit dans les journaux, une seule fois par valeur |
 | `DEBLOQUER_COMPTE` | Identifiant à débloquer au prochain démarrage ; à retirer ensuite |
 
 ### Autre hébergeur

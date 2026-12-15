@@ -5,8 +5,13 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
 
 from comptes.models import Role, Utilisateur
+from journal.models import Action, JournalAction
+from journal.services import journaliser
+
+LETTRES = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # sans 0/O ni 1/I/L, faciles à confondre
 
 
 class Command(BaseCommand):
@@ -21,9 +26,12 @@ class Command(BaseCommand):
         if bloque:
             call_command("debloquer_compte", bloque)
         if Utilisateur.objects.exists():
+            demande = os.environ.get("REINITIALISER_COMPTES", "").strip()
+            if demande:
+                self._reinitialiser(f"Demande {demande}")
             return
 
-        mot_de_passe = os.environ.get("MOT_DE_PASSE_INITIAL", "")
+        mot_de_passe = os.environ.get("MOT_DE_PASSE_INITIAL", "").strip()
         if not mot_de_passe:
             # Lisible seulement dans les journaux du service, réservés à son propriétaire.
             mot_de_passe = secrets.token_urlsafe(9)
@@ -41,3 +49,18 @@ class Command(BaseCommand):
             identifiant, mot_de_passe, prenom="Pharmacien", nom="Titulaire", role=Role.PHARMACIEN
         )
         self.stdout.write("Compte du pharmacien créé.")
+
+    @transaction.atomic
+    def _reinitialiser(self, demande):
+        """Nouveaux mots de passe pour tous les comptes, une seule fois par demande."""
+        faites = JournalAction.objects.filter(action=Action.REINITIALISATION_MDP, detail=demande)
+        if faites.exists():
+            return
+        for compte in Utilisateur.objects.order_by("identifiant"):
+            prefixe = "Pharma" if compte.est_pharmacien else "Vente"
+            mot_de_passe = f"{prefixe}-" + "".join(secrets.choice(LETTRES) for _ in range(6))
+            compte.set_password(mot_de_passe)
+            compte.echecs_connexion = 0
+            compte.save(update_fields=["password", "echecs_connexion"])
+            journaliser(compte, Action.REINITIALISATION_MDP, compte.identifiant, demande)
+            self.stdout.write(f"Nouvel accès : {compte.identifiant} / {mot_de_passe}")
