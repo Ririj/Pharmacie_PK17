@@ -27,7 +27,7 @@ choisir une base payante.
 | `SECRET_KEY` | Clé secrète de Django, longue et aléatoire (créée par Render) |
 | `HEBERGEMENT` | `1` en ligne : HTTPS obligatoire, cookies sécurisés, journaux dans la console |
 | `DATABASE_URL` | Adresse de la base : `postgresql://utilisateur:motdepasse@hote:5432/base` |
-| `MOT_DE_PASSE_INITIAL` | Mot de passe des premiers comptes ; sans effet dès qu'un compte existe |
+| `MOT_DE_PASSE_INITIAL` | Mot de passe des premiers comptes ; sans effet dès qu'un compte existe. Absent : un mot de passe aléatoire est écrit dans les journaux |
 | `DONNEES_DEMO` | `1` : médicaments et ventes fictifs. `0` : base vide avec un seul compte pharmacien |
 | `IDENTIFIANT_INITIAL` | Identifiant de ce compte unique (`pharmacien1` par défaut) |
 | `HOTES` | Noms de domaine supplémentaires, séparés par des virgules |

@@ -28,6 +28,8 @@ def _load_env(path):
 _load_env(BASE_DIR / ".env")
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
+if not SECRET_KEY and sys.argv[1:2] == ["collectstatic"]:
+    SECRET_KEY = "construction"  # simple copie de fichiers, la clé ne protège rien ici
 if not SECRET_KEY:
     raise ImproperlyConfigured(
         "SECRET_KEY absente : lancez demarrer.py ou créez le fichier .env."

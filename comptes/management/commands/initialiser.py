@@ -1,4 +1,5 @@
 import os
+import secrets
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -20,7 +21,9 @@ class Command(BaseCommand):
 
         mot_de_passe = os.environ.get("MOT_DE_PASSE_INITIAL", "")
         if not mot_de_passe:
-            raise CommandError("Aucun compte : définissez la variable MOT_DE_PASSE_INITIAL.")
+            # Lisible seulement dans les journaux du service, réservés à son propriétaire.
+            mot_de_passe = secrets.token_urlsafe(9)
+            self.stdout.write(f"MOT_DE_PASSE_INITIAL absent. Mot de passe créé : {mot_de_passe}")
         try:
             validate_password(mot_de_passe)
         except ValidationError as erreur:
