@@ -124,6 +124,9 @@ if os.environ.get("DATABASE_URL"):
             os.environ["DATABASE_URL"], conn_max_age=600, conn_health_checks=True
         )
     }
+    if DATABASES["default"]["ENGINE"].endswith("postgresql"):
+        # Erreur claire plutôt qu'une attente sans fin si la base ne répond pas.
+        DATABASES["default"].setdefault("OPTIONS", {}).setdefault("connect_timeout", 15)
 elif os.environ.get("BASE", "sqlite") == "postgresql":
     DATABASES = {
         "default": {

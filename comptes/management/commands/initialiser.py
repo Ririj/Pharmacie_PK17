@@ -10,9 +10,13 @@ from comptes.models import Role, Utilisateur
 
 
 class Command(BaseCommand):
-    help = "Prépare les comptes au démarrage en ligne, sans question (variables d'environnement)."
+    help = "Démarrage en ligne : met la base à jour et crée les premiers comptes, sans question."
 
     def handle(self, *args, **options):
+        # Tout dans un seul processus : charger Django est long sur un petit serveur.
+        self.stdout.write("Mise à jour de la base...")
+        call_command("migrate", interactive=False)
+        call_command("clearsessions")
         bloque = os.environ.get("DEBLOQUER_COMPTE", "").strip()
         if bloque:
             call_command("debloquer_compte", bloque)
