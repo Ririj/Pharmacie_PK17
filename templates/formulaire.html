@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h1>{{ titre }}</h1>
+<form method="post" class="panneau etroit"{% if confirmation %} data-confirmer="{{ confirmation }}"{% endif %}>{% csrf_token %}
+  {% include "_champs.html" %}
+  <div class="actions"><button class="bouton">{{ bouton }}</button> <a href="{% url retour %}">Abandonner</a></div>
+</form>
+{% endblock %}

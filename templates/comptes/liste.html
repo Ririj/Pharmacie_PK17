@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block titre %}Utilisateurs{% endblock %}
+{% block contenu %}
+<header class="entete"><h1>Utilisateurs</h1><a class="bouton" href="{% url 'utilisateur_nouveau' %}">Nouveau compte</a></header>
+<div class="tableau"><table>
+  <thead><tr><th>Identifiant</th><th>Nom</th><th>Rôle</th><th>État</th><th>Actions</th></tr></thead>
+  <tbody>{% for c in comptes %}<tr>
+    <td>{{ c.identifiant }}</td><td>{{ c }}</td><td>{{ c.get_role_display }}</td>
+    <td>{% if not c.actif %}<span class="etat">Désactivé</span>{% elif c.bloque %}<span class="etat alerte">Bloqué</span>{% else %}<span class="etat bon">Actif</span>{% endif %}</td>
+    <td><div class="actions">
+      {% if c.actif and c.bloque %}<form method="post" action="{% url 'utilisateur_action' c.pk 'debloquer' %}">{% csrf_token %}<button class="lien">Débloquer</button></form>{% endif %}
+      {% if c.actif %}<form method="post" action="{% url 'utilisateur_action' c.pk 'desactiver' %}" data-confirmer="Désactiver le compte {{ c.identifiant }} ? Cette personne ne pourra plus se connecter.">{% csrf_token %}<button class="lien">Désactiver</button></form>
+      {% else %}<form method="post" action="{% url 'utilisateur_action' c.pk 'reactiver' %}">{% csrf_token %}<button class="lien">Réactiver</button></form>{% endif %}
+      <details><summary>Nouveau mot de passe</summary>
+        <form method="post" action="{% url 'utilisateur_action' c.pk 'reinitialiser' %}">{% csrf_token %}
+          <input type="password" name="mot_de_passe" minlength="8" maxlength="128" required autocomplete="new-password" aria-label="Nouveau mot de passe de {{ c.identifiant }}" placeholder="8 caractères minimum">
+          <button class="bouton secondaire">Modifier</button></form></details>
+    </div></td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

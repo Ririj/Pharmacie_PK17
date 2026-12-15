@@ -1,0 +1,9 @@
+{% for erreur in form.non_field_errors %}<p class="message error" role="alert">{{ erreur }}</p>{% endfor %}
+{% for champ in form %}
+<div class="champ">
+  {{ champ.label_tag }}
+  {{ champ }}
+  {% for erreur in champ.errors %}<p class="erreur" role="alert">{{ erreur }}</p>{% endfor %}
+  {% if champ.help_text %}<small id="{{ champ.auto_id }}_helptext">{{ champ.help_text }}</small>{% endif %}
+</div>
+{% endfor %}

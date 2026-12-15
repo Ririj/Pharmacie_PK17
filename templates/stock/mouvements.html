@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Mouvements{% endblock %}
+{% block contenu %}
+<h1>Mouvements de stock</h1>
+{% include "_filtres.html" %}
+<div class="tableau"><table>
+  <thead><tr><th>Date et heure</th><th>Médicament</th><th>Lot</th><th>Type</th><th class="n">Quantité</th><th>Auteur</th><th>Vente ou motif</th></tr></thead>
+  <tbody>{% for m in page %}<tr><td class="fixe">{{ m.date_heure|date:"d/m/Y H:i" }}</td><td><a href="{% url 'medicament' m.lot.medicament_id %}">{{ m.lot.medicament }}</a></td><td>{{ m.lot.numero_lot }}</td><td>{{ m.get_type_display }}</td>
+    <td class="n">{% if m.variation > 0 %}+{% endif %}{{ m.variation|nombre }}</td><td>{{ m.utilisateur }}</td><td>{% if m.vente %}<a href="{% url 'vente' m.vente_id %}">{{ m.vente }}</a> {% endif %}{{ m.motif_affiche }}</td></tr>
+  {% empty %}<tr><td colspan="7" class="vide">Aucun mouvement pour ces critères.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "_pages.html" %}
+{% endblock %}

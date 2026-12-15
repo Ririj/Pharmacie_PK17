@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}{{ titre }}{% endblock %} - {{ PHARMACIE_NOM }}</title>
+  <link rel="icon" href="{% static 'croix.svg' %}" type="image/svg+xml">
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+  <script src="{% static 'commun.js' %}" defer></script>
+</head>
+<body{% if user.is_authenticated %} data-session="{{ SESSION_SECONDES }}" data-connexion="{% url 'connexion' %}"{% endif %}>
+{% if user.is_authenticated %}{% with u=request.resolver_match.url_name %}
+<nav class="menu" aria-label="Menu principal">
+  <a class="marque" href="{% url 'accueil' %}"><img src="{% static 'croix.svg' %}" alt="" width="26" height="26">{{ PHARMACIE_NOM }}</a>
+  <a href="{% url 'accueil' %}" class="rubrique"{% if u == 'accueil' %} aria-current="page"{% endif %}>Accueil</a>
+  <a href="{% url 'vente_nouvelle' %}" class="rubrique"{% if u == 'vente_nouvelle' or u == 'vente_valider' %} aria-current="page"{% endif %}>Ventes</a>
+  <a href="{% url 'medicaments' %}" class="rubrique"{% if u == 'medicaments' or u == 'medicament' %} aria-current="page"{% endif %}>Médicaments</a>
+  {% if user.est_pharmacien %}
+  <a href="{% url 'categories' %}"{% if u == 'categories' %} aria-current="page"{% endif %}>Catégories</a>
+  {% endif %}
+  <span class="rubrique">Stock</span>
+  <a href="{% url 'alertes' %}"{% if u == 'alertes' %} aria-current="page"{% endif %}>Alertes</a>
+  <a href="{% url 'entree' %}"{% if u == 'entree' %} aria-current="page"{% endif %}>Entrée de stock</a>
+  {% if user.est_pharmacien %}
+  <a href="{% url 'sortie' %}"{% if u == 'sortie' %} aria-current="page"{% endif %}>Sortie manuelle</a>
+  <a href="{% url 'mouvements' %}"{% if u == 'mouvements' %} aria-current="page"{% endif %}>Mouvements</a>
+  {% endif %}
+  <a href="{% url 'historique' %}" class="rubrique"{% if u == 'historique' or u == 'vente' %} aria-current="page"{% endif %}>Historique</a>
+  {% if user.est_pharmacien %}
+  <span class="rubrique">Administration</span>
+  <a href="{% url 'utilisateurs' %}"{% if u == 'utilisateurs' %} aria-current="page"{% endif %}>Utilisateurs</a>
+  <a href="{% url 'journal' %}"{% if u == 'journal' %} aria-current="page"{% endif %}>Journal</a>
+  {% endif %}
+  <form class="compte" method="post" action="{% url 'deconnexion' %}">{% csrf_token %}
+    <strong>{{ user }}</strong><span>{{ user.get_role_display }}</span>
+    <button class="lien">Se déconnecter</button>
+  </form>
+</nav>
+{% endwith %}{% endif %}
+<main>
+  {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block contenu %}{% endblock %}
+</main>
+</body>
+</html>

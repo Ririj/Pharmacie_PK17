@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><title>Reçu {{ vente.numero }}</title>
+  <link rel="stylesheet" href="{% static 'recu.css' %}">
+  <script src="{% static 'recu.js' %}" defer></script>
+</head>
+<body>
+<button id="imprimer">Imprimer</button>
+<article>
+  <h1>{{ PHARMACIE_NOM }}</h1>
+  <p class="centre">{{ PHARMACIE_ADRESSE }}</p>
+  {% if vente.annulee %}<p class="annulee">VENTE ANNULÉE</p>{% endif %}
+  <p>N° {{ vente.numero }}<br>{{ vente.date_heure|date:"d/m/Y H:i" }}<br>Vendeur : {{ vente.vendeur }}</p>
+  <table>{% for l in vente.lignes.all %}
+    <tr><td colspan="2">{{ l.medicament }}</td></tr>
+    <tr class="calcul"><td>{{ l.quantite|nombre }} x {{ l.prix_unitaire|fcfa }}</td><td>{{ l.sous_total|fcfa }}</td></tr>{% endfor %}
+    <tr class="total"><td>TOTAL</td><td>{{ vente.total|fcfa }}</td></tr>
+    <tr><td>Paiement</td><td>{{ vente.get_mode_paiement_display }}</td></tr>
+    {% if vente.montant_recu is not None %}<tr><td>Reçu</td><td>{{ vente.montant_recu|fcfa }}</td></tr><tr><td>Monnaie</td><td>{{ vente.monnaie|fcfa }}</td></tr>{% endif %}
+  </table>
+  <p class="centre">Merci de votre visite</p>
+</article>
+</body>
+</html>

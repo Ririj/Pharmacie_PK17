@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Vente {{ vente.numero }}{% endblock %}
+{% block contenu %}
+{% if confirmation and not vente.annulee %}<div class="message success confirmation" role="status"><span>Vente enregistrée.</span>{% if vente.montant_recu is not None %} <strong>Monnaie à rendre : {{ vente.monnaie|fcfa }}</strong>{% endif %}</div>{% endif %}
+<header class="entete"><h1>Vente {{ vente.numero }} <span class="etat {% if vente.annulee %}alerte{% else %}bon{% endif %}">{{ vente.get_statut_display }}</span></h1>
+  <div class="actions">
+    <a class="bouton" href="{% url 'vente_recu' vente.pk %}" target="_blank">Imprimer le reçu</a>
+    <a class="bouton secondaire" href="{% url 'vente_nouvelle' %}">Nouvelle vente</a>
+    {% if user.est_pharmacien and not vente.annulee %}<a class="bouton danger" href="{% url 'vente_annuler' vente.pk %}">Annuler la vente</a>{% endif %}
+  </div></header>
+<dl class="panneau infos">
+  <div><dt>Date et heure</dt><dd>{{ vente.date_heure|date:"d/m/Y H:i" }}</dd></div>
+  <div><dt>Vendeur</dt><dd>{{ vente.vendeur }}</dd></div>
+  <div><dt>Paiement</dt><dd>{{ vente.get_mode_paiement_display }}</dd></div>
+  {% if vente.montant_recu is not None %}<div><dt>Montant reçu</dt><dd>{{ vente.montant_recu|fcfa }}</dd></div><div><dt>Monnaie rendue</dt><dd>{{ vente.monnaie|fcfa }}</dd></div>{% endif %}
+  {% if vente.annulee %}<div><dt>Annulée le</dt><dd>{{ vente.date_annulation|date:"d/m/Y H:i" }} par {{ vente.annulee_par }}</dd></div><div><dt>Motif</dt><dd>{{ vente.motif_annulation }}</dd></div>{% endif %}
+</dl>
+{% include "ventes/_lignes.html" %}
+{% endblock %}

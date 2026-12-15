@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Alertes{% endblock %}
+{% block contenu %}
+<h1>Alertes</h1>
+<h2 id="stock">Stock faible ({{ medicaments|length }})</h2>
+<div class="tableau"><table>
+  <thead><tr><th>Code</th><th>Médicament</th><th class="n">Stock disponible</th><th class="n">Seuil d'alerte</th><th></th></tr></thead>
+  <tbody>{% for m in medicaments %}<tr class="alerte"><td>{{ m.code }}</td><td><a href="{% url 'medicament' m.pk %}">{{ m }}</a></td><td class="n"><strong>{{ m.disponible|nombre }}</strong></td><td class="n">{{ m.seuil_alerte|nombre }}</td><td><a href="{% url 'entree' %}?medicament={{ m.pk }}">Entrée de stock</a></td></tr>
+  {% empty %}<tr><td colspan="5" class="vide">Aucun médicament sous son seuil d'alerte.</td></tr>{% endfor %}</tbody>
+</table></div>
+<h2 id="lots">Lots périmés ou périmant dans les 60 jours ({{ lots|length }})</h2>
+<div class="tableau"><table>
+  <thead><tr><th>Péremption</th><th>Médicament</th><th>N° de lot</th><th class="n">Quantité restante</th><th></th></tr></thead>
+  <tbody>{% for lot in lots %}<tr><td>{{ lot.date_peremption|date:"d/m/Y" }} {% if lot.est_perime %}<span class="etat alerte">Périmé</span>{% else %}<span class="etat attention">Proche</span>{% endif %}</td>
+    <td><a href="{% url 'medicament' lot.medicament_id %}">{{ lot.medicament }}</a></td><td>{{ lot.numero_lot }}</td><td class="n">{{ lot.quantite_restante|nombre }}</td>
+    <td>{% if user.est_pharmacien %}<a href="{% url 'sortie' %}?lot={{ lot.pk }}">Sortie</a>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="vide">Aucun lot à surveiller.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

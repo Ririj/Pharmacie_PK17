@@ -1,0 +1,15 @@
+/* Largeur utile d'un ticket de 80 mm ; sur A4, le reçu est imprimé en haut de page. */
+@page { margin: 4mm; }
+body { margin: 0; font: 12px/1.35 "Segoe UI", Arial, sans-serif; color: #000; background: #fff; }
+article { width: 72mm; max-width: 100%; margin: 0 auto; }
+h1 { font-size: 16px; text-align: center; margin: 4px 0 0; }
+p { margin: 6px 0; }
+.centre { text-align: center; }
+.annulee { text-align: center; font-weight: 700; font-size: 15px; border: 2px solid #000; padding: 3px; }
+table { width: 100%; border-collapse: collapse; border-top: 1px dashed #000; border-bottom: 1px dashed #000; }
+td { padding: 1px 0; vertical-align: top; }
+td + td { text-align: right; white-space: nowrap; }
+.calcul td { padding-bottom: 4px; }
+.total td { border-top: 1px dashed #000; font-weight: 700; font-size: 15px; padding: 4px 0; }
+#imprimer { display: block; margin: 16px auto; padding: 8px 18px; font: inherit; font-size: 15px; }
+@media print { #imprimer { display: none; } }

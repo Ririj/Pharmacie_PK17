@@ -1,0 +1,5 @@
+<form class="filtres" method="get">
+  {% include "_champs.html" %}
+  <button class="bouton secondaire">Filtrer</button>
+  {% if request.GET %}<a href="{{ request.path }}">Effacer</a>{% endif %}
+</form>

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Annuler {{ vente.numero }}{% endblock %}
+{% block contenu %}
+<h1>Annuler la vente {{ vente.numero }}</h1>
+{% include "ventes/_lignes.html" %}
+<form method="post" class="panneau etroit">{% csrf_token %}
+  <p>La vente entière sera annulée et les quantités reviendront dans leurs lots d'origine. Cette action est définitive.</p>
+  {% include "_champs.html" %}
+  <div class="actions"><button class="bouton danger">Annuler définitivement la vente</button> <a href="{% url 'vente' vente.pk %}">Retour à la vente</a></div>
+</form>
+{% endblock %}

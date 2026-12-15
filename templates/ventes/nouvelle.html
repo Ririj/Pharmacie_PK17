@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block titre %}Nouvelle vente{% endblock %}
+{% block contenu %}
+<h1>Nouvelle vente</h1>
+<div class="vente" id="vente" data-recherche="{% url 'vente_recherche' %}" data-panier="{% url 'vente_panier' %}">
+  <section>
+    <label for="recherche">Rechercher un médicament</label>
+    <input type="search" id="recherche" placeholder="Nom, code ou DCI" autocomplete="off" autofocus>
+    <small>Flèches pour choisir, Entrée pour ajouter au panier.</small>
+    <ul id="resultats" class="resultats" aria-live="polite"></ul>
+  </section>
+  <section class="panneau">
+    <div class="entete"><h2>Panier</h2><button type="button" class="lien rouge" id="vider">Vider le panier</button></div>
+    <p class="message error" id="erreur" role="alert" hidden></p>
+    {% for nom, erreurs in form.errors.items %}{% for erreur in erreurs %}<p class="message error" role="alert">{{ erreur }}</p>{% endfor %}{% endfor %}
+    <table><thead><tr><th>Médicament</th><th class="n">Quantité</th><th class="n">Sous-total</th><th></th></tr></thead><tbody id="lignes"></tbody></table>
+    <p class="total"><span>Total</span><strong id="total"></strong></p>
+    <form method="post" action="{% url 'vente_valider' %}" id="paiement">{% csrf_token %}
+      <input type="hidden" name="total_affiche">
+      <fieldset class="modes"><legend>Mode de paiement</legend>
+        <label><input type="radio" name="mode_paiement" value="ESPECES" required{% if form.data.mode_paiement == "ESPECES" %} checked{% endif %}> Espèces</label>
+        <label><input type="radio" name="mode_paiement" value="MOBILE_MONEY"{% if form.data.mode_paiement == "MOBILE_MONEY" %} checked{% endif %}> Mobile Money</label>
+      </fieldset>
+      <div id="especes" class="especes" hidden>
+        <div><label for="montant">Montant reçu (facultatif)</label><input type="number" id="montant" name="montant_recu" min="0" max="100000000" step="1" value="{{ form.data.montant_recu }}"></div>
+        <p id="monnaie" aria-live="polite"></p>
+      </div>
+      <button class="bouton grand" id="valider">Valider la vente</button>
+    </form>
+  </section>
+</div>
+{{ panier|json_script:"panier-initial" }}
+<script src="{% static 'vente.js' %}" defer></script>
+{% endblock %}

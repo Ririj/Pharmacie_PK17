@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block titre %}Connexion{% endblock %}
+{% block contenu %}
+<form method="post" class="panneau connexion">{% csrf_token %}
+  <img src="{% static 'croix.svg' %}" alt="" width="44" height="44">
+  <h1>{{ PHARMACIE_NOM }}</h1>
+  <p class="discret">Gestion des stocks et des ventes</p>
+  {% include "_champs.html" %}
+  <button class="bouton grand">Se connecter</button>
+</form>
+{% endblock %}

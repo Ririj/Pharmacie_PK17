@@ -1,0 +1,29 @@
+# Description du déploiement sur Render (New > Blueprint).
+databases:
+  - name: pharmacie-bd
+    plan: free
+    region: frankfurt
+    databaseName: pharmacie
+    ipAllowList: [] # accès réservé à l'application
+
+services:
+  - type: web
+    name: pharmacie-pk17
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: bash demarrer_en_ligne.sh
+    envVars:
+      - key: HEBERGEMENT
+        value: "1"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: pharmacie-bd
+          property: connectionString
+      - key: DONNEES_DEMO # 0 : base vide, avec le seul compte pharmacien1
+        value: "1"
+      - key: MOT_DE_PASSE_INITIAL # demandé par Render à la création
+        sync: false

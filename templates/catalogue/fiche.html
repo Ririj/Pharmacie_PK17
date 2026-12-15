@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block titre %}{{ medicament }}{% endblock %}
+{% block contenu %}
+<header class="entete"><div><h1>{{ medicament.nom_commercial }} {{ medicament.dosage }}</h1>
+  <p class="discret">{{ medicament.code }}{% if not medicament.actif %} <span class="etat">Inactif</span>{% endif %}</p></div>
+  <div class="actions">
+  {% if medicament.actif %}<a class="bouton" href="{% url 'entree' %}?medicament={{ medicament.pk }}">Entrée de stock</a>{% endif %}
+  {% if user.est_pharmacien %}
+    <a class="bouton secondaire" href="{% url 'medicament_modifier' medicament.pk %}">Modifier</a>
+    <form method="post" action="{% url 'medicament_statut' medicament.pk %}"{% if medicament.actif %} data-confirmer="Désactiver ce médicament ? Il ne sera plus proposé à la vente."{% endif %}>{% csrf_token %}<button class="bouton secondaire">{% if medicament.actif %}Désactiver{% else %}Réactiver{% endif %}</button></form>
+    <form method="post" action="{% url 'medicament_supprimer' medicament.pk %}" data-confirmer="Supprimer définitivement ce médicament ?">{% csrf_token %}<button class="bouton danger">Supprimer</button></form>
+  {% endif %}</div></header>
+<dl class="panneau infos">
+  <div><dt>Stock disponible</dt><dd class="{% if medicament.en_alerte %}rouge{% endif %}"><strong>{{ medicament.disponible|nombre }}</strong>{% if medicament.en_alerte %} (stock faible){% endif %}</dd></div>
+  {% if medicament.perime %}<div><dt>Périmé, à sortir</dt><dd class="rouge">{{ medicament.perime|nombre }}</dd></div>{% endif %}
+  <div><dt>Seuil d'alerte</dt><dd>{{ medicament.seuil_alerte|nombre }}</dd></div>
+  <div><dt>Prix de vente</dt><dd>{{ medicament.prix_vente|fcfa }}</dd></div>
+  {% if user.est_pharmacien %}<div><dt>Prix d'achat</dt><dd>{{ medicament.prix_achat|fcfa }}</dd></div>{% endif %}
+  <div><dt>DCI</dt><dd>{{ medicament.dci|default:"Non renseignée" }}</dd></div>
+  <div><dt>Forme</dt><dd>{{ medicament.forme }}</dd></div>
+  <div><dt>Catégorie</dt><dd>{{ medicament.categorie }}</dd></div>
+</dl>
+<h2>Lots</h2>
+<div class="tableau"><table>
+  <thead><tr><th>N° de lot</th><th>Péremption</th><th>Réception</th><th>Fournisseur</th><th class="n">Quantité restante</th>{% if user.est_pharmacien %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for lot in lots %}<tr{% if not lot.quantite_restante %} class="epuise"{% endif %}>
+    <td>{{ lot.numero_lot }}</td><td>{{ lot.date_peremption|date:"d/m/Y" }} {% if lot.est_perime %}<span class="etat alerte">Périmé</span>{% elif lot.est_proche_peremption %}<span class="etat attention">Proche</span>{% endif %}</td>
+    <td>{{ lot.date_reception|date:"d/m/Y" }}</td><td>{{ lot.fournisseur }}</td><td class="n">{{ lot.quantite_restante|nombre }}</td>
+    {% if user.est_pharmacien %}<td>{% if lot.quantite_restante %}<a href="{% url 'sortie' %}?lot={{ lot.pk }}">Sortie</a>{% endif %}</td>{% endif %}</tr>
+  {% empty %}<tr><td colspan="6" class="vide">Aucun lot. Enregistrez une entrée de stock pour commencer.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

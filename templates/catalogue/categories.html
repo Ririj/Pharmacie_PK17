@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titre %}Catégories{% endblock %}
+{% block contenu %}
+<h1>Catégories</h1>
+<form method="post" class="filtres">{% csrf_token %}{% include "_champs.html" %}<button class="bouton">Ajouter la catégorie</button></form>
+<div class="tableau etroit"><table>
+  <thead><tr><th>Libellé</th><th class="n">Médicaments</th><th>Actions</th></tr></thead>
+  <tbody>{% for c in categories %}<tr><td>{{ c.libelle }}</td><td class="n"><a href="{% url 'medicaments' %}?categorie={{ c.pk }}">{{ c.nombre }}</a></td>
+    <td><div class="actions"><a href="{% url 'categorie_modifier' c.pk %}">Renommer</a>
+    <form method="post" action="{% url 'categorie_supprimer' c.pk %}" data-confirmer="Supprimer la catégorie {{ c.libelle }} ?">{% csrf_token %}<button class="lien rouge">Supprimer</button></form></div></td></tr>
+  {% empty %}<tr><td colspan="3" class="vide">Aucune catégorie.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

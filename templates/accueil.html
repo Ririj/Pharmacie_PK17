@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block titre %}Accueil{% endblock %}
+{% block contenu %}
+<header class="entete"><div><h1>Bonjour {{ user }}</h1><p class="discret">{{ jour|date:"l j F Y" }}</p></div>
+  <a class="bouton grand" href="{% url 'vente_nouvelle' %}">Nouvelle vente</a></header>
+<section class="chiffres">
+  <a href="{% url 'historique' %}?du={{ jour|date:'Y-m-d' }}&amp;au={{ jour|date:'Y-m-d' }}">
+    <span>{% if user.est_pharmacien %}Ventes du jour{% else %}Mes ventes du jour{% endif %}</span>
+    <strong>{{ bilan.montant|fcfa }}</strong><span>{{ bilan.nombre }} vente{{ bilan.nombre|pluralize }}</span></a>
+  <a href="{% url 'alertes' %}#stock"{% if stock_faible %} class="alerte"{% endif %}>
+    <span>Stock faible</span><strong>{{ stock_faible }}</strong><span>médicament{{ stock_faible|pluralize }}</span></a>
+  <a href="{% url 'alertes' %}#lots"{% if lots_proches %} class="attention"{% endif %}>
+    <span>Péremption dans les 60 jours</span><strong>{{ lots_proches }}</strong><span>lot{{ lots_proches|pluralize }}</span></a>
+  <a href="{% url 'alertes' %}#lots"{% if lots_perimes %} class="alerte"{% endif %}>
+    <span>Périmés encore en stock</span><strong>{{ lots_perimes }}</strong><span>lot{{ lots_perimes|pluralize }}</span></a>
+</section>
+<h2>Dernières ventes du jour</h2>
+{% include "ventes/_tableau.html" with ventes=dernieres %}
+{% endblock %}
