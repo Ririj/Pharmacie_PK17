@@ -4,4 +4,5 @@ set -o errexit
 python manage.py migrate --noinput
 python manage.py initialiser
 python manage.py clearsessions
-exec gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" --workers 2 --threads 4 --access-logfile -
+# python -m : fonctionne même si le dossier des commandes installées n'est pas dans PATH.
+exec python -m gunicorn config.wsgi --bind "0.0.0.0:${PORT:-8000}" --workers 2 --threads 4 --access-logfile -

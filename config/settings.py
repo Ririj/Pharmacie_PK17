@@ -6,6 +6,7 @@ fichier .env sur un poste, réglages du service chez un hébergeur.
 
 import os
 import socket
+import sys
 from pathlib import Path
 
 import dj_database_url
@@ -159,6 +160,9 @@ AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
 ]
 LOGIN_URL = "connexion"
+if sys.argv[1:2] == ["test"]:
+    # Hachage rapide, pour les tests seulement.
+    PASSWORD_HASHERS = ["django.contrib.auth.hashers.MD5PasswordHasher"]
 
 # RG-23 : fermeture après 15 minutes sans activité (voir comptes/middleware.py).
 SESSION_COOKIE_AGE = 15 * 60

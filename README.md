@@ -89,6 +89,7 @@ En local, remplacer `python` par `.venv\Scripts\python.exe`.
 | `journal` | Journal des actions, en insertion seule |
 | `tableau_de_bord` | Écran d'accueil |
 | `templates`, `static` | Pages HTML, styles et scripts |
-| `tests` | Tests automatiques |
+| `verifications` | Tests automatiques |
+| `tests` | Lance ces tests avec `python -m unittest` |
 
 Les règles de gestion sont dans les fichiers `services.py`.
